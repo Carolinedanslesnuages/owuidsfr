@@ -1,20 +1,12 @@
 <script setup lang="ts">
-import { ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useConversationStore } from '@/stores/conversation'
+import ZoneSaisieMessage from '@/components/ZoneSaisieMessage.vue'
 
 const conversationStore = useConversationStore()
 const { messages, reponseEnAttente, erreurEnvoi } = storeToRefs(conversationStore)
-const texteSaisi = ref('')
 
 const libellesAuteur = { utilisateur: 'Vous', assistant: 'Assistant' } as const
-
-async function envoyerSaisie() {
-  const question = String(texteSaisi.value)
-  if (question.trim() === '') return
-  texteSaisi.value = ''
-  await conversationStore.envoyer(question)
-}
 </script>
 
 <template>
@@ -23,9 +15,19 @@ async function envoyerSaisie() {
   <section aria-labelledby="titre-echanges">
     <h2 id="titre-echanges" class="fr-sr-only">Échanges</h2>
     <ul class="fr-raw-list fr-mb-3w">
-      <li v-for="message in messages" :key="message.identifiant" class="fr-mb-2w">
-        <p class="fr-text--bold fr-mb-1v">{{ libellesAuteur[message.auteur] }}</p>
-        <p class="fr-mb-0">{{ message.texte }}</p>
+      <li
+        v-for="message in messages"
+        :key="message.identifiant"
+        class="fr-grid-row fr-mb-2w"
+        :class="{ 'fr-grid-row--right': message.auteur === 'utilisateur' }"
+      >
+        <div
+          class="fr-col-12 fr-col-md-9 fr-p-2w"
+          :class="{ 'fr-background-alt--grey': message.auteur === 'utilisateur' }"
+        >
+          <p class="fr-text--bold fr-mb-1v">{{ libellesAuteur[message.auteur] }}</p>
+          <p class="fr-mb-0 conversation__texte">{{ message.texte }}</p>
+        </div>
       </li>
     </ul>
     <p role="status" class="fr-mb-3w">
@@ -54,15 +56,11 @@ async function envoyerSaisie() {
     </div>
   </div>
 
-  <form @submit.prevent="envoyerSaisie">
-    <DsfrInput
-      id="message-conversation"
-      v-model="texteSaisi"
-      label="Votre message"
-      hint="Appuyez sur Entrée pour envoyer"
-      required
-      :label-visible="true"
-    />
-    <DsfrButton class="fr-mt-2w" type="submit" label="Envoyer le message" :disabled="reponseEnAttente" />
-  </form>
+  <ZoneSaisieMessage :envoi-bloque="reponseEnAttente" @envoyer="conversationStore.envoyer" />
 </template>
+
+<style scoped>
+.conversation__texte {
+  white-space: pre-wrap;
+}
+</style>
