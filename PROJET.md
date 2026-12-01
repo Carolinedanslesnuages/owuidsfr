@@ -12,4 +12,4 @@
 | Lancer le front | `cd front && npm run dev` |
 
 ## Stories réalisées
-_(aucune pour l'instant)_
+- #2 — Écran de conversation de base : écrire une question, lire la réponse de l'assistant (Open WebUI), réessayer en cas d'erreur.
