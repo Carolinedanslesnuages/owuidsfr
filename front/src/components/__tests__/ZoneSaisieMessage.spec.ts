@@ -23,7 +23,7 @@ class FausseReconnaissance {
 
 const monter = () => mount(ZoneSaisieMessage, { props: { envoiBloque: false }, global: { plugins: [VueDsfr] }, attachTo: document.body })
 const boutonDictee = (wrapper: ReturnType<typeof monter>) =>
-  wrapper.findAll('button').find((bouton) => bouton.text().includes('ictée') || bouton.text().includes('Dicter'))
+  wrapper.findAll('button').find((bouton) => /dicter|dictée/i.test(bouton.attributes('title') ?? ''))
 
 describe('Zone de saisie du message', () => {
   afterEach(() => {

@@ -22,7 +22,7 @@ const libellesAuteur = { utilisateur: 'Vous', assistant: 'Assistant' } as const
         :class="{ 'fr-grid-row--right': message.auteur === 'utilisateur' }"
       >
         <div
-          class="fr-col-12 fr-col-md-9 fr-p-2w"
+          class="fr-col-12 fr-col-md-9 fr-p-2w conversation__bulle"
           :class="{ 'fr-background-alt--grey': message.auteur === 'utilisateur' }"
         >
           <p class="fr-text--bold fr-mb-1v">{{ libellesAuteur[message.auteur] }}</p>
@@ -60,6 +60,9 @@ const libellesAuteur = { utilisateur: 'Vous', assistant: 'Assistant' } as const
 </template>
 
 <style scoped>
+.conversation__bulle {
+  border-radius: 1.25rem;
+}
 .conversation__texte {
   white-space: pre-wrap;
 }

@@ -33,7 +33,7 @@ function surToucheEntree(evenement: KeyboardEvent) {
 </script>
 
 <template>
-  <form @submit.prevent="envoyerSaisie">
+  <form class="zone-saisie fr-p-2w" @submit.prevent="envoyerSaisie">
     <DsfrInput
       id="message-conversation"
       v-model="texteSaisi"
@@ -50,19 +50,41 @@ function surToucheEntree(evenement: KeyboardEvent) {
     <p v-if="!dicteePossible" class="fr-hint-text fr-mt-1w fr-mb-0">
       La dictée n’est pas disponible dans ce navigateur. Essayez Chrome, Edge ou Safari.
     </p>
-    <ul class="fr-btns-group fr-btns-group--inline fr-mt-2w">
-      <li>
-        <DsfrButton type="submit" label="Envoyer le message" :disabled="envoiBloque" />
-      </li>
-      <li v-if="dicteePossible">
-        <DsfrButton
-          type="button"
-          secondary
-          :icon="dicteeEnCours ? 'ri-stop-circle-line' : 'ri-mic-line'"
-          :label="libelleDictee"
-          @click="basculerDictee"
-        />
-      </li>
-    </ul>
+    <div class="zone-saisie__actions fr-mt-2w">
+      <DsfrButton
+        v-if="dicteePossible"
+        type="button"
+        tertiary
+        icon-only
+        :icon="dicteeEnCours ? 'ri-stop-circle-fill' : 'ri-mic-line'"
+        :label="libelleDictee"
+        :title="libelleDictee"
+        @click="basculerDictee"
+      />
+      <DsfrButton
+        type="submit"
+        icon-only
+        icon="ri-send-plane-2-fill"
+        label="Envoyer le message"
+        title="Envoyer le message"
+        :disabled="envoiBloque"
+      />
+    </div>
   </form>
 </template>
+
+<style scoped>
+.zone-saisie {
+  border: 1px solid var(--border-default-grey);
+  border-radius: 1.5rem;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 10%);
+}
+.zone-saisie__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.zone-saisie__actions :deep(button) {
+  border-radius: 50%;
+}
+</style>
