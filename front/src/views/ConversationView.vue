@@ -1,31 +1,39 @@
 <script setup lang="ts">
-import { ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useConversationStore } from '@/stores/conversation'
+import ZoneSaisieMessage from '@/components/ZoneSaisieMessage.vue'
 
 const conversationStore = useConversationStore()
 const { messages, reponseEnAttente, erreurEnvoi } = storeToRefs(conversationStore)
-const texteSaisi = ref('')
 
 const libellesAuteur = { utilisateur: 'Vous', assistant: 'Assistant' } as const
-
-async function envoyerSaisie() {
-  const question = String(texteSaisi.value)
-  if (question.trim() === '') return
-  texteSaisi.value = ''
-  await conversationStore.envoyer(question)
-}
 </script>
 
 <template>
-  <h1>Conversation avec l’assistant</h1>
+<div class="conversation fr-py-3w">
+  <h1 :class="{ 'fr-sr-only': messages.length > 0 }" class="conversation__titre">Conversation avec l’assistant</h1>
+  <p v-if="messages.length === 0" class="fr-h3 conversation__accueil">Comment puis-je vous aider ?</p>
 
   <section aria-labelledby="titre-echanges">
     <h2 id="titre-echanges" class="fr-sr-only">Échanges</h2>
     <ul class="fr-raw-list fr-mb-3w">
-      <li v-for="message in messages" :key="message.identifiant" class="fr-mb-2w">
-        <p class="fr-text--bold fr-mb-1v">{{ libellesAuteur[message.auteur] }}</p>
-        <p class="fr-mb-0">{{ message.texte }}</p>
+      <li
+        v-for="message in messages"
+        :key="message.identifiant"
+        class="conversation__message fr-mb-3w"
+        :class="
+          message.auteur === 'utilisateur' ? 'conversation__message--utilisateur' : 'conversation__message--assistant'
+        "
+      >
+        <span
+          v-if="message.auteur === 'assistant'"
+          class="fr-icon-chat-3-line conversation__avatar"
+          aria-hidden="true"
+        />
+        <div :class="{ 'fr-background-alt--grey fr-px-3w fr-py-2w conversation__bulle': message.auteur === 'utilisateur' }">
+          <p class="fr-sr-only">{{ libellesAuteur[message.auteur] }}</p>
+          <p class="fr-mb-0 conversation__texte">{{ message.texte }}</p>
+        </div>
       </li>
     </ul>
     <p role="status" class="fr-mb-3w">
@@ -54,15 +62,47 @@ async function envoyerSaisie() {
     </div>
   </div>
 
-  <form @submit.prevent="envoyerSaisie">
-    <DsfrInput
-      id="message-conversation"
-      v-model="texteSaisi"
-      label="Votre message"
-      hint="Appuyez sur Entrée pour envoyer"
-      required
-      :label-visible="true"
-    />
-    <DsfrButton class="fr-mt-2w" type="submit" label="Envoyer le message" :disabled="reponseEnAttente" />
-  </form>
+  <div class="conversation__saisie">
+    <ZoneSaisieMessage :envoi-bloque="reponseEnAttente" @envoyer="conversationStore.envoyer" />
+  </div>
+</div>
 </template>
+
+<style scoped>
+.conversation {
+  max-width: 48rem;
+  margin: 0 auto;
+}
+.conversation__titre,
+.conversation__accueil {
+  text-align: center;
+}
+.conversation__accueil {
+  margin: 4rem 0 2rem;
+}
+.conversation__message {
+  display: flex;
+  gap: 0.75rem;
+}
+.conversation__message--utilisateur {
+  justify-content: flex-end;
+}
+.conversation__message--utilisateur > div {
+  max-width: 80%;
+}
+.conversation__avatar {
+  flex: none;
+}
+.conversation__saisie {
+  position: sticky;
+  bottom: 0;
+  padding-top: 1rem;
+  background: var(--background-default-grey);
+}
+.conversation__bulle {
+  border-radius: 1.25rem;
+}
+.conversation__texte {
+  white-space: pre-wrap;
+}
+</style>
