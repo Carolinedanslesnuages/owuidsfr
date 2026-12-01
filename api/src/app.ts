@@ -1,15 +1,19 @@
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
 import type { DatabaseSync } from 'node:sqlite';
+import { lireConfigurationOpenWebUi } from './configuration.ts';
+import type { ConfigurationOpenWebUi } from './openwebui.ts';
+import { routeConversation } from './routes/conversation.ts';
 import { lireVersion } from './version.ts';
 
 /**
  * L'application Express : routes sous /api, réponses JSON. Une route par fichier
  * `src/routes/<domaine>.ts` (voir AGENTS.md), branchée ici.
  */
-export function creerApp(base: DatabaseSync): Express {
+export function creerApp(base: DatabaseSync, openWebUi: ConfigurationOpenWebUi = lireConfigurationOpenWebUi()): Express {
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json({ limit: '100kb' }));
+  app.use('/api/conversation', routeConversation(openWebUi));
 
   app.get(['/__version__', '/api/__version__'], (_requete, reponse) => {
     reponse.set('Cache-Control', 'no-store').json(lireVersion());
